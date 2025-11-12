@@ -2,6 +2,7 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:workmanager/workmanager.dart';
 
 import '../entities/shopping_item_entity.dart';
 import '../helpers/dialogs.dart';
@@ -105,6 +106,17 @@ class _ChecklistPageState extends State<ChecklistPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      floatingActionButton: FloatingActionButton(
+        onPressed: () {
+          Workmanager().registerPeriodicTask(
+            "first-task-id",
+            "first-task",
+            frequency: const Duration(minutes: 15),
+          );
+        },
+        backgroundColor: const Color(0xff232F76),
+        child: const Icon(Icons.add),
+      ),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
@@ -136,45 +148,36 @@ class _ChecklistPageState extends State<ChecklistPage> {
                       } else if (state is FetchChecklistLoaded) {
                         final items = state.items;
 
-                        final notCompletedItems =
-                            items.where((item) => !item.isCompleted).toList();
+                        final notCompletedItems = items.where((item) => !item.isCompleted).toList();
 
-                        final completedItems =
-                            items.where((item) => item.isCompleted).toList();
+                        final completedItems = items.where((item) => item.isCompleted).toList();
 
                         return Column(
                           children: [
                             ListSectionWidget(
                               title: 'Lista de Compras',
                               items: notCompletedItems,
-                              onToggleCompletion: (index) =>
-                                  toggleItemCompletion(
+                              onToggleCompletion: (index) => toggleItemCompletion(
                                 notCompletedItems[index],
                               ),
-                              onDeleteItem: (index) =>
-                                  deleteItem(notCompletedItems[index]),
-                              onEditItem: (index) =>
-                                  editItem(notCompletedItems[index]),
+                              onDeleteItem: (index) => deleteItem(notCompletedItems[index]),
+                              onEditItem: (index) => editItem(notCompletedItems[index]),
                             ),
                             ListSectionWidget(
                               title: 'Comprado',
                               items: completedItems,
-                              onToggleCompletion: (index) =>
-                                  toggleItemCompletion(
+                              onToggleCompletion: (index) => toggleItemCompletion(
                                 completedItems[index],
                               ),
-                              onDeleteItem: (index) =>
-                                  deleteItem(completedItems[index]),
-                              onEditItem: (index) =>
-                                  editItem(completedItems[index]),
+                              onDeleteItem: (index) => deleteItem(completedItems[index]),
+                              onEditItem: (index) => editItem(completedItems[index]),
                             ),
                           ],
                         );
                       } else if (state is FetchChecklistError) {
                         return Center(child: Text(state.message));
                       } else {
-                        return const Center(
-                            child: Text('Nenhum item disponível.'));
+                        return const Center(child: Text('Nenhum item disponível.'));
                       }
                     },
                   ),
